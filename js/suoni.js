@@ -38,6 +38,9 @@ const Suoni = (function () {
     luce: (i) => nota([523.25, 659.25, 783.99, 1046.5][i], 0.4, "triangle", 0.22),
     piazza: () => nota(330, 0.08, "square", 0.05),
     riga: (n = 1) => [784, 988, 1175, 1568].slice(0, 2 + n).forEach((f, i) => nota(f, 0.3, "triangle", 0.15, i * 0.07)),
+    // Clic secco del tasto: due note brevissime e un po' casuali
+    tasto: () => { nota(1800 + Math.random() * 600, 0.03, "square", 0.04); nota(120, 0.05, "square", 0.05); },
+    campanello: () => { nota(2093, 0.9, "sine", 0.15); nota(4186, 0.5, "sine", 0.05); },
     errore: () => nota(150, 0.35, "sawtooth", 0.08),
     vittoria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, 0.35, "triangle", 0.18, i * 0.13)),
   };

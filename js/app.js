@@ -160,18 +160,18 @@ function avviaLucine() {
   });
 }
 
-// ---------- Lettera finale con effetto macchina da scrivere ----------
+// ---------- Lettera finale: la macchina da scrivere ----------
 let musica = null;
 function avviaLettera() {
   vai("lettera");
-  const el = document.getElementById("testo-lettera");
+  const scena = document.getElementById("scena-macchina");
+  const foglio = document.getElementById("foglio");
   const firma = document.getElementById("firma");
   const btn = document.getElementById("btn-percorso-fine");
-  el.textContent = "";
-  el.classList.remove("finito");
+  scena.classList.remove("nascosto", "via");
+  foglio.classList.add("nascosto");
   firma.classList.remove("visibile");
   btn.classList.remove("visibile");
-  firma.textContent = SEGRETO.firma;
 
   if (CONFIG.musica && !musica) {
     musica = new Audio(CONFIG.musica);
@@ -179,20 +179,20 @@ function avviaLettera() {
   }
   if (musica) musica.play().catch(() => {});
 
-  const testo = SEGRETO.lettera;
-  let k = 0;
-  clearInterval(avviaLettera.timer);
-  avviaLettera.timer = setInterval(() => {
-    el.textContent = testo.slice(0, ++k);
-    el.parentElement.scrollTop = el.parentElement.scrollHeight;
-    if (k >= testo.length) {
-      clearInterval(avviaLettera.timer);
-      el.classList.add("finito");
+  Macchina.scrivi(SEGRETO.lettera, () => {
+    // Finito: il foglio esce dalla macchina e diventa la lettera da leggere
+    scena.classList.add("via");
+    setTimeout(() => {
+      scena.classList.add("nascosto");
+      document.getElementById("testo-lettera").textContent = SEGRETO.lettera;
+      firma.textContent = SEGRETO.firma;
+      foglio.classList.remove("nascosto");
+      foglio.scrollTop = 0;
       firma.classList.add("visibile");
       btn.classList.add("visibile");
-      festa(25);
-    }
-  }, 45);
+      festa(30);
+    }, 1100);
+  });
 }
 
 // ---------- Password ----------

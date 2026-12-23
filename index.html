@@ -8,7 +8,7 @@
   <title>Buon Natale 🎄</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -118,7 +118,22 @@
 
     <!-- ============ LETTERA ============ -->
     <section class="schermata" id="s-lettera">
-      <div class="foglio">
+      <div class="scena-macchina" id="scena-macchina">
+        <div class="carrello" id="carrello">
+          <div class="carta-macchina" id="carta-macchina">
+            <div class="carta-testo" id="carta-testo"></div>
+          </div>
+          <div class="rullo"></div>
+        </div>
+        <div class="macchina">
+          <div class="leva-tasti" id="leva-tasti"></div>
+          <div class="targhetta">❤</div>
+          <div class="tasti" id="tasti"></div>
+          <div class="barra-spazio"></div>
+        </div>
+        <p class="suggerimento" id="sugg-macchina">Tocca per scrivere più veloce</p>
+      </div>
+      <div class="foglio nascosto" id="foglio">
         <div class="testo-lettera" id="testo-lettera"></div>
         <p class="firma corsivo" id="firma"></p>
       </div>
@@ -137,6 +152,7 @@
   <script src="js/puzzle.js"></script>
   <script src="js/memory.js"></script>
   <script src="js/lucine.js"></script>
+  <script src="js/macchina.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
