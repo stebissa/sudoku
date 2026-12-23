@@ -10,7 +10,7 @@
 const Macchina = (function () {
   const RIGHE = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM,."];
   const CENTRO = 200;          // centro orizzontale del disegno (viewBox largo 400)
-  const COLPO = { x: 200, y: 20 }; // punto in cui le aste colpiscono il foglio
+  const COLPO = { x: 200, y: 22 }; // punto in cui le aste colpiscono il foglio
   const BASE_CESTO = { x: 200, y: 98, r: 84 };
   const N_ASTE = 33;
 
@@ -88,7 +88,7 @@ const Macchina = (function () {
       const y1 = BASE_CESTO.y + Math.sin(a) * BASE_CESTO.r * 0.92;
       const x2 = BASE_CESTO.x + Math.cos(a) * 30;
       const y2 = BASE_CESTO.y + Math.sin(a) * 26;
-      pivot.push([x1, y1]);
+      pivot.push({ base: [x1, y1], punta: [x2, y2] });
       aste += `<line class="asta" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#gCromoV)" stroke-width="2.2" stroke-linecap="round"/>`;
     }
 
@@ -137,7 +137,6 @@ const Macchina = (function () {
       <path d="M94 34 L186 18 H214 L306 34" stroke="#8b1424" stroke-width="4" fill="none"/>
       <g id="vibratore"><rect x="188" y="12" width="24" height="12" rx="2" fill="url(#gCromo)"/>
         <rect x="194" y="15" width="12" height="6" fill="#8b1424"/></g>
-      <line id="asta-colpo" x1="0" y1="0" x2="${COLPO.x}" y2="${COLPO.y}" stroke="url(#gCromoV)" stroke-width="3" stroke-linecap="round" opacity="0"/>
       <!-- frontale inclinato -->
       <path d="M22 104 H378 L394 270 Q394 280 384 280 H16 Q6 280 6 270 Z" fill="url(#gCorpo)"/>
       <path d="M22 104 H378 L394 270 Q394 280 384 280 H16 Q6 280 6 270 Z" fill="url(#gLucido)"/>
@@ -165,7 +164,6 @@ const Macchina = (function () {
   const tuttiITasti = Object.values(tasti);
   const spazio = document.querySelector("#corpo-macchina .barra-spazio");
   const asteRiposo = [...document.querySelectorAll("#aste .asta")];
-  const astaColpo = document.getElementById("asta-colpo");
   const vibratore = document.getElementById("vibratore");
 
   function premi(el) {
@@ -173,20 +171,30 @@ const Macchina = (function () {
     setTimeout(() => el.classList.remove("premuto"), 90);
   }
 
-  // Un'asta si alza dal cesto e colpisce il foglio
-  function battuta(lettera) {
-    const k = lettera ? lettera.charCodeAt(0) % N_ASTE : Math.floor(Math.random() * N_ASTE);
-    const [x, y] = corpo.pivot[k];
-    astaColpo.setAttribute("x1", x);
-    astaColpo.setAttribute("y1", y);
-    astaColpo.setAttribute("opacity", 1);
-    asteRiposo[k].setAttribute("opacity", 0);
+  // Un'asta si alza dal cesto e colpisce il foglio.
+  // La base dell'asta resta ferma (è il perno); la punta viaggia dalla
+  // posizione di riposo fino al punto di battuta e torna indietro.
+  // Ogni asta ha la sua animazione, così più lettere veloci non si disturbano.
+  const animazioni = new Map();
+  function battuta(lettera, durata) {
+    const k = lettera.toUpperCase().charCodeAt(0) % N_ASTE;
+    const asta = asteRiposo[k];
+    const { punta } = corpo.pivot[k];
+    cancelAnimationFrame(animazioni.get(k)); // se stava già battendo, riparte
+    asta.parentNode.appendChild(asta);       // in primo piano rispetto alle altre aste
     vibratore.classList.add("colpo");
-    setTimeout(() => {
-      astaColpo.setAttribute("opacity", 0);
-      asteRiposo[k].setAttribute("opacity", 1);
-      vibratore.classList.remove("colpo");
-    }, 70);
+    const inizio = performance.now();
+
+    function passo(ora) {
+      const t = Math.min(1, (ora - inizio) / durata);
+      // 0 -> 1 -> 0: sale veloce, scende un po' più lenta
+      const su = t < 0.4 ? 1 - Math.pow(1 - t / 0.4, 3) : 1 - Math.pow((t - 0.4) / 0.6, 2);
+      asta.setAttribute("x2", punta[0] + (COLPO.x - punta[0]) * su);
+      asta.setAttribute("y2", punta[1] + (COLPO.y - punta[1]) * su);
+      if (t < 1) animazioni.set(k, requestAnimationFrame(passo));
+      else { animazioni.delete(k); if (!animazioni.size) vibratore.classList.remove("colpo"); }
+    }
+    animazioni.set(k, requestAnimationFrame(passo));
   }
 
   // ---------- Scrittura ----------
@@ -260,7 +268,7 @@ const Macchina = (function () {
       else {
         // Tasto giusto, o uno a caso per lettere accentate e simboli
         premi(tasti[c.toUpperCase()] || tuttiITasti[Math.floor(Math.random() * tuttiITasti.length)]);
-        battuta(c);
+        battuta(c, veloce ? 70 : 130);
         if (!veloce || i % 3 === 0) Suoni.tasto();
       }
 
