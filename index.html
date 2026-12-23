@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#5a0a14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Buon Natale 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="neve"></canvas>
+
+  <main id="app">
+
+    <!-- ============ BUSTA ============ -->
+    <section class="schermata attiva" id="s-busta">
+      <h1 class="corsivo titolo-busta">Per la mia <span class="nome"></span></h1>
+      <div class="busta" id="busta">
+        <div class="busta-retro"></div>
+        <div class="lettera-busta"><span class="corsivo">Per te ❤</span></div>
+        <div class="busta-fronte"></div>
+        <div class="busta-lembo"></div>
+        <button class="sigillo" id="sigillo" aria-label="Apri la busta">❤</button>
+      </div>
+      <p class="suggerimento nascosto" id="sugg-busta">Tocca il sigillo per aprire</p>
+      <form class="serratura nascosto" id="serratura" autocomplete="off">
+        <p class="domanda" id="domanda"></p>
+        <input id="password" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button class="btn" id="btn-sblocca" type="submit">Apri 🔓</button>
+        <p class="errore" id="errore-pw"></p>
+      </form>
+      <div class="biglietto" id="biglietto">
+        <p class="corsivo saluto">Ciao <span class="nome"></span>,</p>
+        <p id="testo-intro"></p>
+        <button class="btn" id="btn-inizia">Iniziamo ✨</button>
+      </div>
+    </section>
+
+    <!-- ============ PERCORSO ============ -->
+    <section class="schermata" id="s-percorso">
+      <h1 class="corsivo">Il tuo percorso</h1>
+      <p class="sottotitolo">Supera le sfide per arrivare al tuo regalo</p>
+      <ol class="tappe" id="tappe"></ol>
+    </section>
+
+    <!-- ============ SFIDA 1: BLOCK PUZZLE ============ -->
+    <section class="schermata" id="s-puzzle">
+      <header class="barra">
+        <button class="btn-indietro" data-vai="percorso">‹</button>
+        <div>
+          <div class="etichetta">Sfida 1</div>
+          <div class="punteggio"><span id="punti">0</span> / <span id="obiettivo"></span></div>
+        </div>
+        <div class="spazio"></div>
+      </header>
+      <div class="progresso"><div id="barra-punti"></div></div>
+      <div class="griglia" id="griglia"></div>
+      <div class="vassoio" id="vassoio"></div>
+      <div class="avviso" id="avviso-puzzle"></div>
+    </section>
+
+    <!-- ============ GALLERIA ============ -->
+    <section class="schermata" id="s-galleria">
+      <h1 class="corsivo">Sfida superata! 🎉</h1>
+      <div class="galleria">
+        <div class="cornice"><img id="foto-galleria" alt=""></div>
+        <p class="didascalia" id="didascalia-galleria"></p>
+        <div class="puntini" id="puntini"></div>
+      </div>
+      <div class="riga-btn">
+        <button class="btn btn-secondario" id="gal-prec">‹</button>
+        <button class="btn btn-secondario" id="gal-succ">›</button>
+      </div>
+      <button class="btn" id="gal-continua">Continua ✨</button>
+    </section>
+
+    <!-- ============ SFIDA 2: MEMORY ============ -->
+    <section class="schermata" id="s-memory">
+      <header class="barra">
+        <button class="btn-indietro" data-vai="percorso">‹</button>
+        <div>
+          <div class="etichetta">Sfida 2</div>
+          <div class="punteggio">Coppie: <span id="coppie">0</span> / 8</div>
+        </div>
+        <div class="spazio"></div>
+      </header>
+      <div class="memory" id="memory"></div>
+      <div class="avviso" id="avviso-memory"></div>
+    </section>
+
+    <!-- ============ SFIDA 3: LUCINE ============ -->
+    <section class="schermata" id="s-lucine">
+      <header class="barra">
+        <button class="btn-indietro" data-vai="percorso">‹</button>
+        <div>
+          <div class="etichetta">Sfida 3</div>
+          <div class="punteggio">Livello <span id="livello">1</span> / <span id="livelli-tot"></span></div>
+        </div>
+        <div class="spazio"></div>
+      </header>
+      <p class="frase-segreta" id="frase"></p>
+      <div class="albero" id="albero">
+        <div class="stella">★</div>
+        <div class="chioma"></div>
+        <div class="tronco"></div>
+        <button class="luce" data-luce="0" style="--c:#e63946" aria-label="luce rossa"></button>
+        <button class="luce" data-luce="1" style="--c:#f4c542" aria-label="luce oro"></button>
+        <button class="luce" data-luce="2" style="--c:#3ddc84" aria-label="luce verde"></button>
+        <button class="luce" data-luce="3" style="--c:#4cc9f0" aria-label="luce azzurra"></button>
+      </div>
+      <p class="stato-lucine" id="stato-lucine">Guarda le luci e ripeti la sequenza</p>
+      <button class="btn" id="btn-lucine">Inizia</button>
+    </section>
+
+    <!-- ============ LETTERA ============ -->
+    <section class="schermata" id="s-lettera">
+      <div class="foglio">
+        <div class="testo-lettera" id="testo-lettera"></div>
+        <p class="firma corsivo" id="firma"></p>
+      </div>
+      <button class="btn" id="btn-percorso-fine" data-vai="percorso">Torna al percorso</button>
+    </section>
+
+  </main>
+
+  <!-- Effetto coriandoli/stelline -->
+  <div id="festa"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/cripto.js"></script>
+  <script src="js/neve.js"></script>
+  <script src="js/suoni.js"></script>
+  <script src="js/puzzle.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/lucine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
