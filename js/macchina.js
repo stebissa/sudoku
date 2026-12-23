@@ -11,7 +11,9 @@ const Macchina = (function () {
   const RIGHE = ["1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM,."];
   const CENTRO = 200;          // centro orizzontale del disegno (viewBox largo 400)
   const COLPO = { x: 200, y: 22 }; // punto in cui le aste colpiscono il foglio
-  const BASE_CESTO = { x: 200, y: 98, r: 84 };
+  // Il cesto è una mezzaluna rivolta in basso, centrata sul punto di battuta:
+  // i perni delle aste stanno sul bordo, e ogni asta punta verso il centro.
+  const CESTO = { r: 78, punta: 36 }; // raggio dei perni e delle punte a riposo
   const N_ASTE = 33;
 
   // ---------- Colori e sfumature condivisi ----------
@@ -80,14 +82,15 @@ const Macchina = (function () {
   function disegnaCorpo() {
     let aste = "", tasti = "";
 
-    // Le aste a ventaglio nel cesto: dalla circonferenza verso il centro
+    // Le aste a raggiera: tutte puntano allo stesso punto di battuta,
+    // così quando una si alza scorre lungo il proprio raggio senza incrociare le altre
     const pivot = [];
     for (let k = 0; k < N_ASTE; k++) {
-      const a = Math.PI + (Math.PI * (k + 0.5)) / N_ASTE; // da 180° a 360°
-      const x1 = BASE_CESTO.x + Math.cos(a) * BASE_CESTO.r;
-      const y1 = BASE_CESTO.y + Math.sin(a) * BASE_CESTO.r * 0.92;
-      const x2 = BASE_CESTO.x + Math.cos(a) * 30;
-      const y2 = BASE_CESTO.y + Math.sin(a) * 26;
+      const a = (Math.PI * (k + 0.5)) / N_ASTE; // da 0° a 180°, verso il basso
+      const x1 = COLPO.x + Math.cos(a) * CESTO.r;
+      const y1 = COLPO.y + Math.sin(a) * CESTO.r;
+      const x2 = COLPO.x + Math.cos(a) * CESTO.punta;
+      const y2 = COLPO.y + Math.sin(a) * CESTO.punta;
       pivot.push({ base: [x1, y1], punta: [x2, y2] });
       aste += `<line class="asta" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#gCromoV)" stroke-width="2.2" stroke-linecap="round"/>`;
     }
@@ -131,7 +134,7 @@ const Macchina = (function () {
         <path d="M330 47 V40 M336 57 L342 61 M324 57 L318 61" stroke="#888" stroke-width="2"/>
       </g>
       <!-- cesto delle aste -->
-      <path d="M${BASE_CESTO.x - BASE_CESTO.r - 6} 104 A ${BASE_CESTO.r + 6} ${BASE_CESTO.r} 0 0 1 ${BASE_CESTO.x + BASE_CESTO.r + 6} 104 Z" fill="#060606"/>
+      <path d="M${COLPO.x - CESTO.r - 7} ${COLPO.y} A ${CESTO.r + 7} ${CESTO.r + 5} 0 0 0 ${COLPO.x + CESTO.r + 7} ${COLPO.y} Z" fill="#060606"/>
       <g id="aste">${aste}</g>
       <!-- nastro rosso che passa davanti al punto di battuta -->
       <path d="M94 34 L186 18 H214 L306 34" stroke="#8b1424" stroke-width="4" fill="none"/>
